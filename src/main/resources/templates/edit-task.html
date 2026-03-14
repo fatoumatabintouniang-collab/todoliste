@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Modifier Tâche</title>
+    <style>
+        body { font-family: Arial; background: #f5f6fa; padding: 20px; }
+        h1 { text-align: center; color: #2f3640; }
+        form { max-width: 400px; margin: auto; display: flex; flex-direction: column; gap: 10px; }
+        input, textarea, select { padding: 8px; border-radius: 5px; border: 1px solid #ccc; width: 100%; }
+        button { padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .btn-complete { background-color: #44bd32; color: white; }
+        .btn-delete { background-color: #e84118; color: white; text-decoration: none; text-align: center; display: inline-block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<h1>Modifier Tâche</h1>
+
+<form th:action="@{/tasks/update/{id}(id=${task.id})}" method="post">
+    <label>Titre:</label>
+    <input type="text" name="title" th:value="${task.title}" required>
+
+    <label>Description:</label>
+    <textarea name="description" rows="3" required th:text="${task.description}"></textarea>
+
+    <label>Status:</label>
+    <select name="status">
+        <option th:selected="${task.status=='EN COURS'}">EN COURS</option>
+        <option th:selected="${task.status=='TERMINE'}">TERMINE</option>
+    </select>
+
+    <button type="submit" class="btn-complete">Enregistrer</button>
+</form>
+
+<a th:href="@{/tasks}" class="btn-delete">Annuler</a>
+</body>
+</html>

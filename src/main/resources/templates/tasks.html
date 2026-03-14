@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #f0f4ff;
+            --surface: #ffffff;
+            --surface2: #f5f7ff;
+            --border: rgba(91,110,245,0.12);
+            --accent: #3a56e8;
+            --accent2: #5b6ef5;
+            --green: #16a34a;
+            --yellow: #b45309;
+            --red: #dc2626;
+            --blue: #1d6ecf;
+            --text: #1a1f3a;
+            --muted: #6b7280;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 40px 20px;
+            background-image:
+                radial-gradient(ellipse 800px 500px at 10% 0%, rgba(58,86,232,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 600px 400px at 90% 80%, rgba(58,86,232,0.05) 0%, transparent 60%);
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #1a1f3a 30%, var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--muted);
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        /* WRAPPER */
+        .wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ADD FORM */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        form.add-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        form.add-form input {
+            flex: 1;
+            min-width: 160px;
+            padding: 11px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        form.add-form input::placeholder { color: var(--muted); }
+
+        form.add-form input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(91,110,245,0.2);
+        }
+
+        button.add {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 22px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        button.add:hover { background: var(--accent2); transform: translateY(-1px); }
+        button.add:active { transform: translateY(0); }
+
+        /* SEARCH & FILTER BAR */
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 11px 16px 11px 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #searchInput::placeholder { color: var(--muted); }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(91,110,245,0.2);
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pill {
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .pill:hover { border-color: var(--accent); color: var(--accent2); }
+
+        .pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        /* STATS ROW */
+        .stats {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .stat-label { font-size: 12px; color: var(--muted); }
+        .stat-value { font-size: 22px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+
+        /* TABLE */
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(58,86,232,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            background: #f5f7ff;
+        }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        tr.task-row { transition: background 0.15s; }
+        tr.task-row:hover { background: #f0f4ff; }
+
+        td.id-cell {
+            color: var(--muted);
+            font-size: 13px;
+            font-family: 'Space Grotesk', sans-serif;
+            width: 60px;
+        }
+
+        td.title-cell { font-weight: 500; }
+
+        td.desc-cell {
+            color: var(--muted);
+            font-size: 13px;
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .badge-cours {
+            background: rgba(180,83,9,0.08);
+            color: var(--yellow);
+            border: 1px solid rgba(180,83,9,0.2);
+        }
+
+        .badge-cours::before { background: var(--yellow); }
+
+        .badge-termine {
+            background: rgba(22,163,74,0.08);
+            color: var(--green);
+            border: 1px solid rgba(22,163,74,0.2);
+        }
+
+        .badge-termine::before { background: var(--green); }
+
+        /* ACTIONS */
+        .actions { display: flex; gap: 8px; align-items: center; }
+
+        .btn-action {
+            padding: 7px 14px;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: opacity 0.2s, transform 0.1s;
+            display: inline-block;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-action:hover { opacity: 0.85; transform: translateY(-1px); }
+        .btn-action:active { transform: translateY(0); }
+
+        .btn-complete { background: var(--green); color: white; }
+        .btn-cours { background: #d97706; color: white; }
+        .btn-delete { background: rgba(220,38,38,0.08); color: var(--red); border: 1px solid rgba(220,38,38,0.2); }
+        .btn-delete:hover { background: rgba(220,38,38,0.15); }
+        .btn-view { background: rgba(29,110,207,0.08); color: var(--blue); border: 1px solid rgba(29,110,207,0.2); }
+        .btn-view:hover { background: rgba(29,110,207,0.15); }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state svg { margin-bottom: 12px; opacity: 0.4; }
+        .empty-state p { font-size: 15px; }
+
+        /* POPUP */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            z-index: 1000;
+            width: 90%;
+            max-width: 440px;
+            animation: popupFade 0.25s ease;
+        }
+
+        @keyframes popupFade {
+            from { opacity: 0; transform: translate(-50%, -58%); }
+            to   { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .popup h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .popup p { margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+        .popup p strong { color: var(--text); }
+
+        .popup form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .popup input,
+        .popup textarea,
+        .popup select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .popup input:focus,
+        .popup textarea:focus,
+        .popup select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(91,110,245,0.2);
+        }
+
+        .popup select option { background: var(--surface2); }
+
+        .popup button {
+            padding: 11px;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .popup button:hover { background: var(--accent2); }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(26,31,58,0.35);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+        }
+
+        .popup:target { display: block; }
+        .popup:target + .overlay { display: block; }
+
+        .close {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 8px 16px;
+            background: rgba(220,38,38,0.08);
+            color: var(--red);
+            border: 1px solid rgba(220,38,38,0.2);
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .close:hover { background: rgba(220,38,38,0.15); }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .stats { flex-direction: column; }
+            .actions { flex-wrap: wrap; }
+            form.add-form { flex-direction: column; }
+            th:nth-child(1), td:nth-child(1) { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>Todo List</h1>
+        <p>Gérez vos tâches avec clarté</p>
+    </div>
+
+    <!-- AJOUTER UNE TÂCHE -->
+    <div class="card">
+        <div class="card-title">Nouvelle tâche</div>
+        <form action="/tasks/add" method="post" class="add-form">
+            <input type="text" name="title" placeholder="Titre de la tâche" required>
+            <input type="text" name="description" placeholder="Description" required>
+            <button type="submit" class="add">+ Ajouter</button>
+        </form>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats">
+        <div class="stat">
+            <span class="stat-dot" style="background:var(--accent)"></span>
+            <div>
+                <div class="stat-label">Total</div>
+                <div class="stat-value" th:text="${totalCount}">0</div>
+            </div>
+        </div>
+        <div class="stat">
+            <span class="stat-dot" style="background:var(--yellow)"></span>
+            <div>
+                <div class="stat-label">En cours</div>
+                <div class="stat-value" th:text="${coursCount}">0</div>
+            </div>
+        </div>
+        <div class="stat">
+            <span class="stat-dot" style="background:var(--green)"></span>
+            <div>
+                <div class="stat-label">Terminées</div>
+                <div class="stat-value" th:text="${termineCount}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOOLBAR: SEARCH + FILTER (Spring GET) -->
+    <div class="card">
+        <form action="/tasks" method="get" class="toolbar">
+            <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" name="search" id="searchInput"
+                       placeholder="Rechercher une tâche…"
+                       th:value="${search}"
+                       onchange="this.form.submit()">
+            </div>
+            <div class="filter-pills">
+                <button type="submit" name="filter" value="all"
+                        th:classappend="${filter == 'all'} ? ' active'" class="pill">Toutes</button>
+                <button type="submit" name="filter" value="EN COURS"
+                        th:classappend="${filter == 'EN COURS'} ? ' active'" class="pill">En cours</button>
+                <button type="submit" name="filter" value="TERMINE"
+                        th:classappend="${filter == 'TERMINE'} ? ' active'" class="pill">Terminées</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrap">
+        <table id="taskTable">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Description</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+
+            <tr class="task-row" th:each="task : ${tasks}" th:attr="data-status=${task.status}, data-title=${task.title}">
+
+                <td class="id-cell" th:text="${task.id}"></td>
+
+                <td class="title-cell" th:text="${task.title}"></td>
+
+                <td class="desc-cell" th:text="${task.description}"></td>
+
+                <td>
+                        <span th:text="${task.status}"
+                              th:classappend="${task.status == 'EN COURS'} ? 'badge badge-cours' : 'badge badge-termine'">
+                        </span>
+                </td>
+
+                <td>
+                    <div class="actions">
+
+                        <a th:href="@{/tasks/toggleStatus/{id}(id=${task.id})}"
+                           th:text="${task.status == 'EN COURS'} ? 'Terminé' : 'En cours'"
+                           th:classappend="${task.status == 'EN COURS'} ? ' btn-complete' : ' btn-cours'"
+                           class="btn-action">
+                        </a>
+
+                        <a th:href="@{/tasks/delete/{id}(id=${task.id})}"
+                           class="btn-action btn-delete">
+                            Supprimer
+                        </a>
+
+                        <a th:href="'#popup-view-'+${task.id}"
+                           class="btn-action btn-view">
+                            Voir
+                        </a>
+
+                        <!-- POPUP VOIR -->
+                        <div th:id="'popup-view-'+${task.id}" class="popup">
+                     <h3 th:text="'Taches: ' + ${task.title}"></h3>
+                            <p><strong>Statut :</strong> <span th:text="${task.status}"></span></p>
+                            <p><strong>Description :</strong> <span th:text="${task.description}"></span></p>
+                            <a th:href="'#popup-edit-'+${task.id}" class="btn-action btn-cours">Modifier</a>
+                            <a href="#" class="close">Fermer</a>
+                        </div>
+                        <div class="overlay"></div>
+
+                        <!-- POPUP MODIFIER -->
+                        <div th:id="'popup-edit-'+${task.id}" class="popup">
+                            <h3>Modifier la tâche</h3>
+                            <form th:action="@{/tasks/update/{id}(id=${task.id})}" method="post">
+                                <input type="text" name="title" th:value="${task.title}" required placeholder="Titre">
+                                <textarea name="description" rows="3" required th:text="${task.description}" placeholder="Description"></textarea>
+                                <select name="status">
+                                    <option th:selected="${task.status == 'EN COURS'}">EN COURS</option>
+                                    <option th:selected="${task.status == 'TERMINE'}">TERMINE</option>
+                                </select>
+                                <button type="submit">Enregistrer</button>
+                            </form>
+                            <a href="#" class="close">Fermer</a>
+                        </div>
+                        <div class="overlay"></div>
+
+                    </div>
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(tasks)}">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <p>Aucune tâche trouvée</p>
+        </div>
+    </div>
+
+</div>
+
+
+
+
+</body>
+</html>
